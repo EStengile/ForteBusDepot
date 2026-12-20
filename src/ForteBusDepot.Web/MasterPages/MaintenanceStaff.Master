@@ -1,0 +1,1169 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="MaintenanceStaff.Master.cs" Inherits="ForteBusDepot.Web.MaintenanceStaff" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forte Depot - <asp:ContentPlaceHolder ID="PageTitle" runat="server">Maintenance</asp:ContentPlaceHolder></title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+
+    <style>
+        /* -- TOKENS ------ */
+        /* The maintenance portal was the only screen in the system on a steel-grey
+           and amber palette. These values are the same navy the driver portal uses
+           (Styles/DriverTheme.css), and since November 2026 the same Forte gold
+           accent as the administrator and passenger pages, so every role shares
+           one colour scheme. Only the VALUES changed - every rule below still refers to the
+           same variable names, so nothing else in this stylesheet moved. */
+        :root {
+            --steel:    #0b1628;   /* page ground + sidebar   (driver navy-900) */
+            --panel:    #0f2040;   /* cards, header, toolbar  (driver navy-800) */
+            --surface:  #153055;   /* raised: table headers, inputs, chips (navy-700) */
+            --border:   #1a3d6b;   /* hairlines               (driver navy-600) */
+            --accent:   #e8a020;   /* primary   (brand gold, Admin.Master --accent) */
+            --accent2:  #e8b84b;   /* secondary (driver accent-gold, the bus livery yellow) */
+            --danger:   #e05555;
+            --ok:       #2eb87a;
+            --text:     #e8eff7;
+            --muted:    #8fa3b8;
+            --nav-w:    240px;
+            --header-h: 60px;
+        }
+
+        /* -- RESET ------ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Barlow', sans-serif;
+            font-weight: 400;
+            background: var(--steel);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+
+        /* -- TOP HEADER ------ */
+        .site-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--header-h);
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px 0 0;
+            z-index: 200;
+            gap: 0;
+        }
+
+        /* Hamburger (mobile) */
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 16px;
+            height: var(--header-h);
+            align-items: center;
+            color: var(--text);
+        }
+        .nav-toggle svg { width: 22px; height: 22px; }
+
+        /* Logo area */
+        .logo-band {
+            width: var(--nav-w);
+            height: var(--header-h);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+            background: var(--steel);
+            border-right: 1px solid var(--border);
+        }
+        .logo-icon {
+            width: 34px; height: 34px;
+            background: var(--accent);
+            border-radius: 4px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .logo-icon svg { width: 20px; height: 20px; fill: var(--steel); }
+        .logo-text {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        .logo-text span { display: block; color: var(--accent); font-size: .7rem; letter-spacing: .18em; font-weight: 600; }
+
+        /* Header centre breadcrumb */
+        .header-breadcrumb {
+            flex: 1;
+            padding-left: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .85rem;
+            letter-spacing: .04em;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .header-breadcrumb .sep { opacity: .4; }
+        .header-breadcrumb .current { color: var(--text); font-weight: 600; }
+
+        /* Status pills */
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 16px;
+        }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .72rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 10px;
+        }
+        .status-pill .dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--ok);
+            animation: pulse 2.4s ease-in-out infinite;
+        }
+        .status-pill .dot.warn { background: var(--accent2); }
+        @keyframes pulse {
+            0%,100% { opacity: 1; }
+            50%       { opacity: .35; }
+        }
+
+        /* User chip */
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            cursor: pointer;
+            padding: 5px 10px 5px 5px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            transition: border-color .2s;
+        }
+        .user-chip:hover { border-color: var(--accent); }
+        .avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: .8rem;
+            color: var(--steel);
+        }
+        .user-name {
+            font-size: .8rem;
+            font-weight: 500;
+        }
+        .user-role {
+            font-size: .65rem;
+            color: var(--muted);
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        /* -- LAYOUT SHELL ------ */
+        .shell {
+            display: flex;
+            margin-top: var(--header-h);
+            flex: 1;
+        }
+
+        /* -- SIDEBAR ------ */
+        .sidebar {
+            position: fixed;
+            top: var(--header-h);
+            left: 0;
+            bottom: 0;
+            width: var(--nav-w);
+            background: var(--steel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
+        }
+
+        /* Sidebar section label */
+        .nav-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .65rem;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 20px 18px 6px;
+        }
+
+        /* Nav links */
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 18px;
+            font-size: .875rem;
+            font-weight: 400;
+            color: var(--muted);
+            border-left: 3px solid transparent;
+            transition: background .15s, color .15s, border-color .15s;
+            position: relative;
+        }
+        .nav-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .nav-link:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+        .nav-link.active {
+            background: var(--surface);
+            color: var(--accent);
+            border-left-color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Badge on nav item */
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent2);
+            color: #fff;
+            font-size: .6rem;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            letter-spacing: .04em;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        /* Sidebar divider */
+        .nav-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 10px 14px;
+        }
+
+        /* Quick stats in sidebar */
+        .sidebar-stats {
+            margin: 14px 14px 0;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 14px;
+        }
+        .sidebar-stats h4 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .65rem;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+            font-size: .78rem;
+        }
+        .stat-row:last-child { margin-bottom: 0; }
+        .stat-label { color: var(--muted); }
+        .stat-val {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: .9rem;
+        }
+        .stat-val.ok    { color: var(--ok); }
+        .stat-val.warn  { color: var(--accent2); }
+        .stat-val.crit  { color: var(--danger); }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 14px;
+            border-top: 1px solid var(--border);
+        }
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--muted);
+            font-family: 'Barlow', sans-serif;
+            font-size: .83rem;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+        .logout-btn svg { width: 15px; height: 15px; }
+
+        /* -- MAIN CONTENT ------ */
+        .main {
+            margin-left: var(--nav-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - var(--header-h));
+        }
+
+        /* Page-level toolbar */
+        .page-toolbar {
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .page-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: 1.35rem;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+        }
+        .page-heading small {
+            display: block;
+            font-size: .7rem;
+            letter-spacing: .1em;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .85rem;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            padding: 7px 16px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background .18s, border-color .18s, color .18s;
+        }
+        .btn svg { width: 14px; height: 14px; }
+        .btn-primary   { background: var(--accent); color: var(--steel); border-color: var(--accent); }
+        .btn-primary:hover { background: #d49200; border-color: #d49200; }
+        .btn-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-danger    { background: transparent; color: var(--danger); border-color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+
+        /* Content area */
+        .content-area {
+            flex: 1;
+            padding: 28px;
+        }
+
+        /* -- ALERT BANNER ------ */
+        .alert-banner {
+            background: color-mix(in srgb, var(--accent2) 15%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
+            border-left: 3px solid var(--accent2);
+            border-radius: 4px;
+            padding: 10px 16px;
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .83rem;
+        }
+        .alert-banner svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--accent2); }
+        .alert-banner strong { color: var(--accent2); }
+
+        /* -- FOOTER ------ */
+        .site-footer {
+            margin-left: var(--nav-w);
+            background: var(--panel);
+            border-top: 1px solid var(--border);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: .72rem;
+            color: var(--muted);
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: .06em;
+        }
+        .footer-links { display: flex; gap: 18px; }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* -- SIDEBAR OVERLAY (mobile) ------ */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            z-index: 99;
+        }
+
+
+        /* ==================================================================
+           CONTENT COMPONENTS
+           Styles for the controls used inside the child pages (Dashboard,
+           Bus Maintenance, Service Schedule, Repair Logs, Bus Condition).
+           Before this block the ASP.NET labels, dropdowns, textboxes and
+           GridViews fell back to browser defaults - white boxes on a dark
+           page. Everything below is driven by the same tokens as the shell
+           so every maintenance screen reads as one interface.
+           ================================================================== */
+
+        /* -- Page wrappers ------ */
+        .dashboard-grid,
+        .maintenance-container,
+        .logs-container,
+        .schedule-container {
+            display: grid;
+            gap: 22px;
+            align-items: start;
+        }
+
+        /* Bus Maintenance / Bus Condition: form beside the history table.
+           Only on a genuinely wide screen - below this the history grid has too
+           little room and its date columns start wrapping. */
+        @media (min-width: 1600px) {
+            .maintenance-container {
+                grid-template-columns: 480px minmax(0, 1fr);
+            }
+        }
+
+        /* -- KPI CARDS ------ */
+        .card-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+        }
+        .dash-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 18px 18px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color .18s, transform .18s;
+        }
+        .dash-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent);
+            opacity: .8;
+        }
+        .dash-card:nth-child(2)::before { background: var(--accent2); }
+        .dash-card:nth-child(3)::before { background: var(--ok); }
+        .dash-card:nth-child(4)::before { background: var(--danger); }
+        .dash-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .dash-card h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        /* asp:Label renders a <span> - this is the big figure on the card */
+        .dash-card > span {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800;
+            font-size: 2.1rem;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        /* -- SECTION PANELS ------ */
+        .dash-section {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 0 4px;
+            overflow: hidden;
+        }
+        .dash-section > h2 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--text);
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .dash-section > .table,
+        .dash-section > div { margin: 0; }
+
+        /* -- FORM PANEL ------ */
+        .form-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px 22px 24px;
+            display: grid;
+            grid-template-columns: 150px minmax(0, 1fr);
+            align-items: start;
+            gap: 14px 18px;
+            /* keeps the fields a comfortable reading width when the form is the
+               full width of the page rather than sitting beside the grid */
+            max-width: 820px;
+        }
+        .form-container > h2 {
+            grid-column: 1 / -1;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding-bottom: 12px;
+            margin-bottom: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-container > br { display: none; }
+
+        /* -- LABELS ------ */
+        .form-container > label,
+        .filter-bar > label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .78rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+        /* padding-top lines the label up with the first line of its control,
+           which matters for the multi-line Description box. */
+        .form-container > label { grid-column: 1; justify-self: start; padding-top: 10px; }
+
+        /* -- INPUTS, DROPDOWNS, TEXTAREAS ------ */
+        .input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-family: 'Barlow', sans-serif;
+            font-size: .875rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color .16s, box-shadow .16s, background .16s;
+            /* makes the native date picker + select arrow render for dark UI */
+            color-scheme: dark;
+        }
+        .form-container > .input { grid-column: 2; }
+        .input::placeholder { color: var(--muted); opacity: .75; }
+        .input:hover { border-color: #464f5a; }
+        .input:focus {
+            border-color: var(--accent);
+            background: var(--panel);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        }
+        textarea.input { resize: vertical; min-height: 84px; line-height: 1.5; }
+
+        /* Dropdowns: hide the default arrow and draw our own chevron */
+        select.input {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 34px;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 15px 15px;
+        }
+        select.input:focus {
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0a500' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        }
+        select.input option { background: var(--panel); color: var(--text); }
+
+        /* -- BUTTONS ------ */
+        /* Child pages use CssClass="btn" on its own, so the bare class needs
+           to be a finished button rather than an unstyled base. */
+        .btn:not(.btn-secondary):not(.btn-danger):not(.btn-ghost) {
+            background: var(--accent);
+            color: var(--steel);
+            border-color: var(--accent);
+            font-weight: 700;
+        }
+        .btn:not(.btn-secondary):not(.btn-danger):not(.btn-ghost):hover {
+            background: #d49200;
+            border-color: #d49200;
+        }
+        .form-container > .btn {
+            grid-column: 2;
+            justify-self: start;
+            margin-top: 6px;
+            padding: 9px 22px;
+        }
+
+        /* -- INLINE MESSAGE (lblMessage) ------ */
+        .form-container > span {
+            grid-column: 1 / -1;
+            font-size: .84rem;
+            color: var(--accent2);
+        }
+        .form-container > span:not(:empty) {
+            background: color-mix(in srgb, var(--accent2) 12%, transparent);
+            border-left: 3px solid var(--accent2);
+            border-radius: 4px;
+            padding: 9px 13px;
+        }
+
+        /* -- FILTER BAR ------ */
+        .filter-bar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .filter-bar .input { width: auto; min-width: 190px; flex: 0 1 240px; }
+        .filter-bar .btn { flex-shrink: 0; }
+
+        /* -- TABLES (GridView renders <table class="table">) ------ */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem;
+        }
+        .table th {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-align: left;
+            white-space: nowrap;
+            padding: 11px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+        .table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+            color: var(--text);
+            vertical-align: middle;
+        }
+        .table tr:last-child td { border-bottom: none; }
+        .table tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+        /* Edit / Select command links inside the grid */
+        .table td a {
+            color: var(--accent);
+            font-weight: 500;
+            border-bottom: 1px solid transparent;
+        }
+        .table td a:hover { border-bottom-color: var(--accent); }
+        /* EmptyDataText renders as a single full-width cell */
+        .table td[colspan] {
+            text-align: center;
+            color: var(--muted);
+            font-style: italic;
+            padding: 26px 16px;
+        }
+        /* A bare table outside a panel still needs a frame */
+        .logs-container > .table,
+        .schedule-container > .table {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* -- RESPONSIVE (content) ------ */
+        @media (max-width: 700px) {
+            .form-container {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .form-container > label { margin-top: 8px; }
+            .form-container > .input,
+            .form-container > .btn { grid-column: 1; }
+            .form-container > .btn { justify-self: stretch; }
+            .filter-bar .input { flex: 1 1 100%; }
+            .table { display: block; overflow-x: auto; white-space: nowrap; }
+        }
+
+        /* -- RESPONSIVE ------ */
+        @media (max-width: 768px) {
+            :root { --nav-w: 220px; }
+            .nav-toggle       { display: flex; }
+            .logo-band        { display: none; }
+            .sidebar          { transform: translateX(-100%); }
+            .sidebar.open     { transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+            .main, .site-footer { margin-left: 0; }
+            .header-status    { display: none; }
+            .content-area     { padding: 18px; }
+            .page-toolbar     { padding: 10px 18px; flex-wrap: wrap; }
+        }
+
+        /* ================================================================
+           SHARED COMPONENTS ADDED IN THE PRESENTATION PASS (8 Sep 2026)
+           Defined once here so all five maintenance screens use the same
+           pill, the same banner and the same muted cell.
+           ================================================================ */
+
+        /* Sidebar one step deeper than the page ground (driver portal: navy-950),
+           so the navigation reads as its own surface rather than merging with the
+           content area. */
+        .sidebar, .logo-band { background: #060e1a; }
+
+        /* "FORTE BUS DEPOT" is longer than the name this band was sized for, and
+           wrapped onto two lines inside a 60px header. */
+        .logo-text { font-size: .86rem; letter-spacing: .04em; white-space: nowrap; }
+        .logo-text span { letter-spacing: .16em; }
+
+        /* -- HERO BANNER (Dashboard) ------ */
+        .hero {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            min-height: 210px;
+            display: flex;
+            align-items: flex-end;
+            background-size: cover;
+            background-position: center 55%;
+            border: 1px solid var(--border);
+        }
+        /* Steel wash: the greeting has to stay readable over the photograph at
+           any window width, rather than depending on a light patch staying put. */
+        .hero::before {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(100deg,
+                        rgba(11,22,40,.95) 0%,
+                        rgba(11,22,40,.88) 40%,
+                        rgba(11,22,40,.42) 72%,
+                        rgba(11,22,40,.12) 100%);
+        }
+        .hero::after {
+            content: "";
+            position: absolute; left: 0; bottom: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 55%, transparent 100%);
+        }
+        .hero-body { position: relative; z-index: 2; padding: 26px 30px 28px; max-width: 620px; }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 9px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .74rem; font-weight: 700; letter-spacing: .18em;
+            text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+        }
+        .hero-eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); }
+        .hero-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800; font-size: 2.1rem; line-height: 1.1;
+            text-transform: uppercase; letter-spacing: .01em; color: var(--text);
+        }
+        .hero-title span { color: var(--accent); }
+        .hero-sub { color: var(--muted); font-size: .92rem; margin-top: 8px; max-width: 46ch; line-height: 1.55; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .hero-plate {
+            position: absolute; z-index: 2; top: 20px; right: 22px; text-align: right;
+            background: rgba(11,22,40,.62);
+            border: 1px solid var(--border);
+            border-radius: 8px; padding: 11px 15px;
+            backdrop-filter: blur(6px);
+        }
+        .hero-plate-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: .64rem; letter-spacing: .16em; text-transform: uppercase;
+            color: var(--muted); font-weight: 600;
+        }
+        .hero-plate-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800; font-size: 1.05rem; color: var(--text); margin-top: 2px;
+        }
+
+        /* -- STATUS PILLS (rendered by MaintenanceView) ------ */
+        .pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .04em;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .pill-ok    { background: color-mix(in srgb, var(--ok) 16%, transparent);      color: #7ee094; border-color: color-mix(in srgb, var(--ok) 38%, transparent); }
+        .pill-warn  { background: color-mix(in srgb, var(--accent) 16%, transparent);  color: #f5c451; border-color: color-mix(in srgb, var(--accent) 38%, transparent); }
+        .pill-crit  { background: color-mix(in srgb, var(--danger) 16%, transparent);  color: #f08b93; border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+        .pill-muted { background: color-mix(in srgb, var(--muted) 14%, transparent);   color: var(--muted); border-color: var(--border); }
+
+        /* A NULL column, so an empty cell reads as "nothing recorded" not "broken" */
+        .muted-cell { color: var(--muted); }
+
+        /* -- KPI CARD EXTRAS ------ */
+        /* The icon is absolutely positioned so it cannot disturb .dash-card > span,
+           which is the rule that draws the big figure. */
+        .card-icon {
+            position: absolute; top: 14px; right: 14px;
+            width: 30px; height: 30px;
+            fill: none; stroke: currentColor; stroke-width: 1.6;
+            opacity: .22; color: var(--accent);
+        }
+        .dash-card:nth-child(2) .card-icon { color: var(--accent2); }
+        .dash-card:nth-child(3) .card-icon { color: var(--ok); }
+        .dash-card:nth-child(4) .card-icon { color: var(--danger); }
+        .dash-sub { margin-top: 7px; font-size: .76rem; color: var(--muted); line-height: 1.4; }
+
+        /* -- SECTION HEADER WITH A COUNT ON THE RIGHT ------ */
+        .dash-section > h2 .count {
+            float: right;
+            font-family: 'Barlow', sans-serif;
+            font-size: .74rem;
+            font-weight: 500;
+            letter-spacing: .02em;
+            text-transform: none;
+            color: var(--muted);
+        }
+
+        /* Explanatory line above a table or form */
+        .section-note {
+            font-size: .84rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin: -6px 0 0;
+        }
+
+        .form-container > .section-note { grid-column: 1 / -1; margin: 0 0 4px; }
+
+        /* Two buttons on one row inside the form grid (Save + Clear) */
+        .form-container > .form-actions {
+            grid-column: 2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        @media (max-width: 700px) {
+            .form-container > .form-actions { grid-column: 1; }
+        }
+
+        @media (max-width: 700px) {
+            .hero { min-height: 170px; }
+            .hero-title { font-size: 1.5rem; }
+            .hero-plate { display: none; }
+            .hero-body { padding: 20px 18px 22px; }
+        }
+
+        /* -- GRID ACTION BUTTONS --
+           One size for every button in an Actions column (.btn-act), and one
+           colour per action: Pick up blue, Resolve green, Reopen amber. */
+        .btn-act {
+            box-sizing: border-box;
+            min-width: 100px;
+            height: 32px;
+            padding: 0 12px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        .btn.btn-act-blue  { background: rgba(91,141,239,.16); color: #A9C4F7; border-color: rgba(91,141,239,.6); }
+        .btn.btn-act-blue:hover  { background: rgba(91,141,239,.32); color: #fff; }
+        .btn.btn-act-green { background: rgba(46,184,122,.18); color: #8FE0BC; border-color: rgba(46,184,122,.6); }
+        .btn.btn-act-green:hover { background: rgba(46,184,122,.34); color: #fff; }
+        .btn.btn-act-amber { background: rgba(232,160,32,.14); color: #F6D48F; border-color: rgba(232,160,32,.6); }
+        .btn.btn-act-amber:hover { background: rgba(232,160,32,.30); color: #fff; }
+    </style>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="MainForm" runat="server">
+
+        <!-- ====== TOP HEADER ====== -->
+        <header class="site-header">
+
+            <!-- Mobile hamburger -->
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6"  x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+
+            <!-- Logo -->
+            <div class="logo-band">
+                <div class="logo-icon">
+                    <!-- Bus / wrench icon -->
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17 3H7C5.34 3 4 4.34 4 6v10c0 1.3.84 2.4 2 2.82V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h6v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.18C19.16 18.4 20 17.3 20 16V6c0-1.66-1.34-3-3-3zm-9 12c-.83 0-1.5-.67-1.5-1.5S7.17 12 8 12s1.5.67 1.5 1.5S8.83 15 8 15zm8 0c-.83 0-1.5-.67-1.5-1.5S15.17 12 16 12s1.5.67 1.5 1.5S16.83 15 16 15zM18 9H6V6h12v3z"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    FORTE BUS DEPOT
+                    <span>Maintenance</span>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="header-breadcrumb">
+                <span>Maintenance</span>
+                <span class="sep">></span>
+                <span class="current">
+                    <asp:Literal ID="litBreadcrumb" runat="server" Text="Dashboard" />
+                </span>
+            </div>
+
+            <!-- Live status pills -->
+            <div class="header-status">
+                <div class="status-pill">
+                    <span class="dot"></span>
+                    <span>System Live</span>
+                </div>
+                <div class="status-pill">
+                    <span class="dot warn"></span>
+                    <asp:Label ID="lblPendingCount" runat="server" Text="0 Pending" />
+                </div>
+            </div>
+
+            <!-- User chip -->
+            <div class="user-chip">
+                <div class="avatar">
+                    <asp:Literal ID="litAvatarInitials" runat="server" Text="MT" />
+                </div>
+                <div>
+                    <div class="user-name"><asp:Literal ID="litUserName" runat="server" Text="M. Technician" /></div>
+                    <div class="user-role">Maintenance Staff</div>
+                </div>
+            </div>
+
+        </header>
+        <!-- ====== /TOP HEADER ====== -->
+
+        <div class="shell">
+
+            <!-- Mobile overlay -->
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <!-- ====== SIDEBAR ====== -->
+            <nav class="sidebar" id="sidebar">
+
+                <span class="nav-label">Main Pages</span>
+
+                <a class="nav-link <%= GetNavClass("MaintenanceDashboard") %>"
+                   href="Dashboard.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+
+                <span class="nav-label">Maintenance</span>
+
+                <a class="nav-link <%= GetNavClass("BusMaintenance") %>"
+                   href="BusMaintenance.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3-3a8 8 0 01-9.1 10.9L8 21H5v-3l-3.3-3.6a8 8 0 0110.9-9.1l-3 3z"/>
+                    </svg>
+                    Bus Maintenance
+                </a>
+
+                <a class="nav-link <%= GetNavClass("ServiceSchedule") %>"
+                   href="ServicesSchedule.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8"  y1="2" x2="8"  y2="6"/>
+                        <line x1="3"  y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Service Schedule
+                    <%-- Badge markup is emitted from the code-behind only when services are actually due --%>
+                    <asp:Literal ID="litScheduleBadge" runat="server" Text="" Mode="PassThrough" />
+                </a>
+
+                <a class="nav-link <%= GetNavClass("RepairLogs") %>"
+                   href="RepairLogs.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    Repair Logs
+                </a>
+
+                <a class="nav-link <%= GetNavClass("DriverReports") %>"
+                   href="DriverReports.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    Driver Reports
+                </a>
+
+                <a class="nav-link <%= GetNavClass("BusCondition") %>"
+                   href="BusCondition.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Bus Condition
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <!-- Quick stats widget -->
+                <div class="sidebar-stats">
+                    <h4>Fleet Status</h4>
+                    <div class="stat-row">
+                        <span class="stat-label">Active Buses</span>
+                        <span class="stat-val ok">
+                            <asp:Literal ID="litActiveBuses" runat="server" Text="0" />
+                        </span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">In Service</span>
+                        <span class="stat-val warn">
+                            <asp:Literal ID="litInService" runat="server" Text="0" />
+                        </span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Breakdowns</span>
+                        <span class="stat-val crit">
+                            <asp:Literal ID="litBreakdowns" runat="server" Text="0" />
+                        </span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Due Services</span>
+                        <span class="stat-val warn">
+                            <asp:Literal ID="litDueServices" runat="server" Text="0" />
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="sidebar-footer">
+                    <asp:Button ID="btnLogout" runat="server"
+                        CssClass="logout-btn"
+                        Text="Sign Out"
+                        OnClick="BtnLogout_Click"
+                        CausesValidation="false" />
+                </div>
+
+            </nav>
+            <!-- ====== /SIDEBAR ====== -->
+
+            <!-- ====== MAIN ====== -->
+            <div class="main">
+
+                <!-- Page toolbar (title + actions) -->
+                <div class="page-toolbar">
+                    <div class="page-heading">
+                        <asp:Literal ID="litPageTitle" runat="server" Text="Dashboard" />
+                        <small>
+                            <asp:Literal ID="litPageSubtitle" runat="server" Text="Maintenance Staff Portal" />
+                        </small>
+                    </div>
+                    <div class="toolbar-actions">
+                        <asp:ContentPlaceHolder ID="ToolbarActions" runat="server" />
+                    </div>
+                </div>
+
+                <!-- Optional alert banner (set Visible="true" from child pages) -->
+                <asp:Panel ID="pnlAlert" runat="server" Visible="false"
+                    CssClass="alert-banner" Style="margin:16px 28px 0;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <asp:Label ID="lblAlertMessage" runat="server" Text="" />
+                </asp:Panel>
+
+                <!-- Child page content -->
+                <div class="content-area">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+                </div>
+
+            </div>
+            <!-- ====== /MAIN ====== -->
+
+        </div>
+
+        <!-- ====== FOOTER ====== -->
+        <footer class="site-footer">
+            <span>&copy; <asp:Literal ID="litYear" runat="server" /> Forte Bus Depot &mdash; Maintenance</span>
+            <div class="footer-links">
+                <a href="#">Help</a>
+                <a href="#">Privacy</a>
+                <a href="#">Contact IT</a>
+            </div>
+        </footer>
+        <!-- ====== /FOOTER ====== -->
+
+    </form>
+
+    <script>
+        // -- Mobile nav toggle ------
+        const toggle  = document.getElementById('navToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+
+        function openNav()  { sidebar.classList.add('open');  overlay.classList.add('open'); }
+        function closeNav() { sidebar.classList.remove('open'); overlay.classList.remove('open'); }
+
+        toggle?.addEventListener('click', () =>
+            sidebar.classList.contains('open') ? closeNav() : openNav());
+        overlay?.addEventListener('click', closeNav);
+    </script>
+
+    <%-- Forte Help: navigation help assistant (rule-based, runs in the browser; no server call) --%>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Scripts/helpbot/helpbot.css") %>" />
+    <script src="<%= ResolveUrl("~/Scripts/helpbot/helpbot-kb.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Scripts/helpbot/helpbot.js") %>" data-role="maintenance" data-base="<%= ResolveUrl("~/") %>"></script>
+</body>
+</html>
+

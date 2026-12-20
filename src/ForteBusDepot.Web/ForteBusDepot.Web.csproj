@@ -1,0 +1,522 @@
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{3A4B63BC-ED43-420F-8145-098FA778927C}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ForteBusDepot.Web</RootNamespace>
+    <AssemblyName>ForteBusDepot.Web</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort>44310</IISExpressSSLPort>
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>..\..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+    <Reference Include="QRCoder">
+      <HintPath>..\..\packages\QRCoder.1.4.3\lib\net40\QRCoder.dll</HintPath>
+      <SpecificVersion>False</SpecificVersion>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="AdminPages\AdminDashboard.aspx" />
+    <Content Include="AdminPages\AuditLogs.aspx" />
+    <Content Include="AdminPages\FleetCondition.aspx" />
+    <Content Include="AdminPages\ManageStudents.aspx" />
+    <Content Include="AdminPages\ManageUsers.aspx" />
+    <Content Include="BusDriver\DriverDashboard.aspx" />
+    <Content Include="BusDriver\LogFuel.aspx" />
+    <Content Include="BusDriver\MyProfile.aspx" />
+    <Content Include="BusDriver\MySchedule.aspx" />
+    <Content Include="BusDriver\ReportIssue.aspx" />
+    <Content Include="BusDriver\ValidateTicket.aspx" />
+    <Content Include="Default.aspx" />
+    <Content Include="DepotManager\AssignSchedules.aspx" />
+    <Content Include="DepotManager\FuelReports.aspx" />
+    <Content Include="DepotManager\GenerateReports.aspx" />
+    <Content Include="DepotManager\IssueReports.aspx" />
+    <Content Include="DepotManager\ManageBuses.aspx" />
+    <Content Include="DepotManager\ManageDrivers.aspx" />
+    <Content Include="DepotManager\ManageRoutes.aspx" />
+    <Content Include="Error.html" />
+    <Content Include="Global.asax" />
+    <Content Include="Handlers\TripTracking.ashx" />
+    <Content Include="Images\Hero\driver-hero.jpg" />
+    <Content Include="Images\Hero\hero1.jpg" />
+    <Content Include="Images\Hero\hero2.jpg" />
+    <Content Include="Images\Hero\hero3.jpg" />
+    <Content Include="Images\Hero\hero4.jpg" />
+    <Content Include="Images\Hero\hero5.jpg" />
+    <Content Include="Images\Hero\hero6.jpg" />
+    <Content Include="Images\Hero\hero8.jpg" />
+    <Content Include="Images\Hero\maintenance-hero.jpg" />
+    <Content Include="Login.aspx" />
+    <Content Include="MaintenanceStaffPages\BusCondition.aspx" />
+    <Content Include="MaintenanceStaffPages\BusMaintenance.aspx" />
+    <Content Include="MaintenanceStaffPages\Dashboard.aspx" />
+    <Content Include="MaintenanceStaffPages\DriverReports.aspx" />
+    <Content Include="MaintenanceStaffPages\RepairLogs.aspx" />
+    <Content Include="MaintenanceStaffPages\ServicesSchedule.aspx" />
+    <Content Include="MasterPages\Admin.Master" />
+    <Content Include="MasterPages\BusDriver.Master" />
+    <Content Include="MasterPages\DepotManager.Master" />
+    <Content Include="MasterPages\MaintenanceStaff.Master" />
+    <Content Include="MasterPages\Passengers.Master" />
+    <Content Include="MasterPages\Settings.aspx" />
+    <Content Include="PassengerPages\BoardingPass.aspx" />
+    <Content Include="PassengerPages\BookTicket.aspx" />
+    <Content Include="PassengerPages\CardPayment.aspx" />
+    <Content Include="PassengerPages\Contact.aspx" />
+    <Content Include="PassengerPages\Home.aspx" />
+    <Content Include="PassengerPages\MyTickets.aspx" />
+    <Content Include="PassengerPages\TrackBus.aspx" />
+    <Content Include="PassengerPages\ViewSchedules.aspx" />
+    <Content Include="Register.aspx" />
+    <Content Include="Scripts\chartjs\chart.umd.min.js" />
+    <Content Include="Scripts\chartjs\LICENSE.md" />
+    <Content Include="Scripts\helpbot\helpbot-kb.js" />
+    <Content Include="Scripts\helpbot\helpbot.css" />
+    <Content Include="Scripts\helpbot\helpbot.js" />
+    <Content Include="Scripts\leaflet\leaflet.css" />
+    <Content Include="Scripts\leaflet\leaflet.js" />
+    <Content Include="Styles\DriverTheme.css" />
+    <Content Include="Styles\Site.css" />
+    <Content Include="TicketingStaffPages\BusAvailability.aspx" />
+    <Content Include="TicketingStaffPages\SalesReport.aspx" />
+    <Content Include="TicketingStaffPages\SellTicket.aspx" />
+    <Content Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AdminPages\AdminDashboard.aspx.cs">
+      <DependentUpon>AdminPages\AdminDashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPages\AdminDashboard.aspx.designer.cs">
+      <DependentUpon>AdminPages\AdminDashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminPages\AuditLogs.aspx.cs">
+      <DependentUpon>AdminPages\AuditLogs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPages\AuditLogs.aspx.designer.cs">
+      <DependentUpon>AdminPages\AuditLogs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminPages\FleetCondition.aspx.cs">
+      <DependentUpon>AdminPages\FleetCondition.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPages\FleetCondition.aspx.designer.cs">
+      <DependentUpon>AdminPages\FleetCondition.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminPages\ManageStudents.aspx.cs">
+      <DependentUpon>AdminPages\ManageStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPages\ManageStudents.aspx.designer.cs">
+      <DependentUpon>AdminPages\ManageStudents.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AdminPages\ManageUsers.aspx.cs">
+      <DependentUpon>AdminPages\ManageUsers.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPages\ManageUsers.aspx.designer.cs">
+      <DependentUpon>AdminPages\ManageUsers.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AppAuth.cs" />
+    <Compile Include="AuditLog.cs" />
+    <Compile Include="BusDriver\DriverDashboard.aspx.cs">
+      <DependentUpon>BusDriver\DriverDashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\DriverDashboard.aspx.designer.cs">
+      <DependentUpon>BusDriver\DriverDashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BusDriver\LogFuel.aspx.cs">
+      <DependentUpon>BusDriver\LogFuel.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\LogFuel.aspx.designer.cs">
+      <DependentUpon>BusDriver\LogFuel.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BusDriver\MyProfile.aspx.cs">
+      <DependentUpon>BusDriver\MyProfile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\MyProfile.aspx.designer.cs">
+      <DependentUpon>BusDriver\MyProfile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BusDriver\MySchedule.aspx.cs">
+      <DependentUpon>BusDriver\MySchedule.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\MySchedule.aspx.designer.cs">
+      <DependentUpon>BusDriver\MySchedule.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BusDriver\ReportIssue.aspx.cs">
+      <DependentUpon>BusDriver\ReportIssue.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\ReportIssue.aspx.designer.cs">
+      <DependentUpon>BusDriver\ReportIssue.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="BusDriver\ValidateTicket.aspx.cs">
+      <DependentUpon>BusDriver\ValidateTicket.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="BusDriver\ValidateTicket.aspx.designer.cs">
+      <DependentUpon>BusDriver\ValidateTicket.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\AssignSchedules.aspx.cs">
+      <DependentUpon>DepotManager\AssignSchedules.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\AssignSchedules.aspx.designer.cs">
+      <DependentUpon>DepotManager\AssignSchedules.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\FuelReports.aspx.cs">
+      <DependentUpon>DepotManager\FuelReports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\FuelReports.aspx.designer.cs">
+      <DependentUpon>DepotManager\FuelReports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\GenerateReports.aspx.cs">
+      <DependentUpon>DepotManager\GenerateReports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\GenerateReports.aspx.designer.cs">
+      <DependentUpon>DepotManager\GenerateReports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\IssueReports.aspx.cs">
+      <DependentUpon>DepotManager\IssueReports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\IssueReports.aspx.designer.cs">
+      <DependentUpon>DepotManager\IssueReports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\ManageBuses.aspx.cs">
+      <DependentUpon>DepotManager\ManageBuses.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\ManageBuses.aspx.designer.cs">
+      <DependentUpon>DepotManager\ManageBuses.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\ManageDrivers.aspx.cs">
+      <DependentUpon>DepotManager\ManageDrivers.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\ManageDrivers.aspx.designer.cs">
+      <DependentUpon>DepotManager\ManageDrivers.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DepotManager\ManageRoutes.aspx.cs">
+      <DependentUpon>DepotManager\ManageRoutes.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="DepotManager\ManageRoutes.aspx.designer.cs">
+      <DependentUpon>DepotManager\ManageRoutes.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="DriverReportService.cs" />
+    <Compile Include="FuelVerification.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Handlers\TripTracking.ashx.cs">
+      <DependentUpon>Handlers\TripTracking.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceChecklist.cs" />
+    <Compile Include="MaintenanceStaffPages\BusCondition.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\BusCondition.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\BusCondition.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\BusCondition.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\BusMaintenance.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\BusMaintenance.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\BusMaintenance.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\BusMaintenance.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\Dashboard.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\Dashboard.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\Dashboard.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\Dashboard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\DriverReports.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\DriverReports.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\DriverReports.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\DriverReports.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\RepairLogs.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\RepairLogs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\RepairLogs.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\RepairLogs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\ServicesSchedule.aspx.cs">
+      <DependentUpon>MaintenanceStaffPages\ServicesSchedule.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MaintenanceStaffPages\ServicesSchedule.aspx.designer.cs">
+      <DependentUpon>MaintenanceStaffPages\ServicesSchedule.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MaintenanceView.cs" />
+    <Compile Include="MasterPages\Admin.Master.cs">
+      <DependentUpon>MasterPages\Admin.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\Admin.Master.designer.cs">
+      <DependentUpon>MasterPages\Admin.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPages\BusDriver.Master.cs">
+      <DependentUpon>MasterPages\BusDriver.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\BusDriver.Master.designer.cs">
+      <DependentUpon>MasterPages\BusDriver.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPages\DepotManager.Master.cs">
+      <DependentUpon>MasterPages\DepotManager.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\DepotManager.Master.designer.cs">
+      <DependentUpon>MasterPages\DepotManager.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPages\MaintenanceStaff.Master.cs">
+      <DependentUpon>MasterPages\MaintenanceStaff.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\MaintenanceStaff.Master.designer.cs">
+      <DependentUpon>MasterPages\MaintenanceStaff.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPages\Passengers.Master.cs">
+      <DependentUpon>MasterPages\Passengers.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\Passengers.Master.designer.cs">
+      <DependentUpon>MasterPages\Passengers.Master</DependentUpon>
+    </Compile>
+    <Compile Include="MasterPages\Settings.aspx.cs">
+      <DependentUpon>MasterPages\Settings.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MasterPages\Settings.aspx.designer.cs">
+      <DependentUpon>MasterPages\Settings.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\BoardingPass.aspx.cs">
+      <DependentUpon>PassengerPages\BoardingPass.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\BoardingPass.aspx.designer.cs">
+      <DependentUpon>PassengerPages\BoardingPass.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\BookTicket.aspx.cs">
+      <DependentUpon>PassengerPages\BookTicket.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\BookTicket.aspx.designer.cs">
+      <DependentUpon>PassengerPages\BookTicket.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\CardPayment.aspx.cs">
+      <DependentUpon>PassengerPages\CardPayment.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\CardPayment.aspx.designer.cs">
+      <DependentUpon>PassengerPages\CardPayment.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\Contact.aspx.cs">
+      <DependentUpon>PassengerPages\Contact.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\Contact.aspx.designer.cs">
+      <DependentUpon>PassengerPages\Contact.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\Home.aspx.cs">
+      <DependentUpon>PassengerPages\Home.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\Home.aspx.designer.cs">
+      <DependentUpon>PassengerPages\Home.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\MyTickets.aspx.cs">
+      <DependentUpon>PassengerPages\MyTickets.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\MyTickets.aspx.designer.cs">
+      <DependentUpon>PassengerPages\MyTickets.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\TrackBus.aspx.cs">
+      <DependentUpon>PassengerPages\TrackBus.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\TrackBus.aspx.designer.cs">
+      <DependentUpon>PassengerPages\TrackBus.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PassengerPages\ViewSchedules.aspx.cs">
+      <DependentUpon>PassengerPages\ViewSchedules.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PassengerPages\ViewSchedules.aspx.designer.cs">
+      <DependentUpon>PassengerPages\ViewSchedules.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Register.aspx.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Register.aspx.designer.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SystemSettingsService.cs" />
+    <Compile Include="TicketingStaffPages\BusAvailability.aspx.cs">
+      <DependentUpon>TicketingStaffPages\BusAvailability.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TicketingStaffPages\BusAvailability.aspx.designer.cs">
+      <DependentUpon>TicketingStaffPages\BusAvailability.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="TicketingStaffPages\SalesReport.aspx.cs">
+      <DependentUpon>TicketingStaffPages\SalesReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TicketingStaffPages\SalesReport.aspx.designer.cs">
+      <DependentUpon>TicketingStaffPages\SalesReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="TicketingStaffPages\SellTicket.aspx.cs">
+      <DependentUpon>TicketingStaffPages\SellTicket.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TicketingStaffPages\SellTicket.aspx.designer.cs">
+      <DependentUpon>TicketingStaffPages\SellTicket.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="TicketService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+    <None Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.secrets.config.example" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ForteBusDepot.Core\ForteBusDepot.Core.csproj">
+      <Project>{7C1E2A54-3B8D-4F0E-9A61-2D5B8C9E4F13}</Project>
+      <Name>ForteBusDepot.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>50715</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>https://localhost:44310/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

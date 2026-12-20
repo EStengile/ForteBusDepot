@@ -1,0 +1,2079 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Passengers.Master.cs" Inherits="ForteBusDepot.Web.Passengers" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><asp:ContentPlaceHolder ID="PageTitle" runat="server">Home</asp:ContentPlaceHolder> - Forte Bus Depot</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Styles/Site.css") %>" />
+
+    <style>
+        /* -- TOKENS ------ */
+        :root {
+            --navy:        #0B1628;
+            --navy-deep:   #0B1628;
+            --navy-mid:    #112240;
+            --electric:    #E8A020;
+            --electric-lt: #FDF0D5;
+            --electric-glow: rgba(232, 160, 32, 0.22);
+            --accent:      #E8A020;
+            --accent-light: #FDF0D5;
+            --radius-card: var(--radius-2xl);
+            --radius-3xl:  24px;
+            --shadow-card: 0 18px 28px -6px rgba(11, 22, 40, 0.65), 0 10px 16px -4px rgba(0, 0, 0, 0.5);
+            --shadow-card-hover: 0 22px 36px -4px rgba(11, 22, 40, 0.72), 0 14px 22px -2px rgba(0, 0, 0, 0.55);
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --sky:         #e8f3ff;
+            --sky-lt:      #f2f8ff;
+            --white:       #ffffff;
+            --slate:       #64748b;
+            --slate-lt:    #94a3b8;
+            --border:      #dde5ef;
+            --success:     #059669;
+            --success-bg:  #ecfdf5;
+            --warning:     #d97706;
+            --warning-bg:  #fffbeb;
+            --danger:      #dc2626;
+            --danger-bg:   #fef2f2;
+            --ink:         #0f172a;
+
+            --nav-h:       68px;
+            --footer-bg:   #071428;
+            --passenger-shell-max: 1440px;
+
+            --ease-out: cubic-bezier(.16,1,.3,1);
+        }
+
+        /* -- RESET ------ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--white);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+        img { display: block; max-width: 100%; }
+
+        /* -- TOP ANNOUNCEMENT BAR ------ */
+        .announce-bar {
+            background: var(--navy);
+            color: rgba(255,255,255,.8);
+            font-size: .75rem;
+            font-weight: 500;
+            letter-spacing: .03em;
+            text-align: center;
+            padding: 7px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .announce-bar svg { width: 13px; height: 13px; opacity: .7; flex-shrink: 0; }
+        .announce-bar a   { color: var(--electric-lt); text-decoration: underline; text-underline-offset: 2px; }
+        .announce-bar .announce-dismiss {
+            position: absolute;
+            right: 16px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,.4);
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0 4px;
+        }
+        .announce-bar .announce-dismiss:hover { color: rgba(255,255,255,.8); }
+
+        /* -- NAVBAR ------ */
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 300;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            height: var(--nav-h);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            padding: 0 max(32px, calc((100% - var(--passenger-shell-max)) / 2));
+            gap: 12px;
+            transition: box-shadow .25s;
+        }
+        .site-nav.scrolled {
+            box-shadow: 0 2px 20px rgba(11,31,58,.10);
+        }
+
+        /* Logo */
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            margin-right: 0;
+            justify-self: start;
+        }
+        .nav-logo-mark {
+            width: 38px; height: 38px;
+            background: var(--navy);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Moving road lines on logo */
+        .nav-logo-mark::before {
+            content: '';
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%; height: 2px;
+            background: var(--electric);
+            box-shadow: 0 -5px 0 rgba(26,140,255,.4), 0 5px 0 rgba(26,140,255,.4);
+        }
+        .nav-logo-mark svg { width: 20px; height: 20px; fill: #fff; position: relative; z-index: 1; }
+        .nav-logo-text {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--navy);
+            letter-spacing: -.02em;
+        }
+        .nav-logo-text span { color: var(--electric); }
+
+        /* Nav links */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            justify-self: center;
+            grid-column: 2;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            font-size: .9rem;
+            font-weight: 500;
+            color: var(--slate);
+            border: none;
+            border-radius: var(--radius-3xl);
+            background: transparent;
+            box-shadow: none;
+            transition: background var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
+            white-space: nowrap;
+        }
+        .nav-item svg {
+            width: 15px;
+            height: 15px;
+            color: var(--accent);
+            opacity: 1;
+            flex-shrink: 0;
+        }
+        .nav-item:hover svg { color: var(--accent-light); }
+        .nav-item:hover {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--accent-light);
+            box-shadow: var(--shadow-card);
+            transform: translateY(-1px);
+        }
+        .nav-item.active {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--accent);
+            font-weight: 600;
+            box-shadow: var(--shadow-card);
+        }
+        .nav-item.active svg { color: var(--accent); }
+
+        /* Alert badge on Track Bus */
+        .nav-badge {
+            background: var(--danger);
+            color: #fff;
+            font-size: .6rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 8px;
+            letter-spacing: .04em;
+        }
+        .nav-badge.live {
+            background: var(--success);
+            animation: badge-pulse 2s ease-in-out infinite;
+        }
+        @keyframes badge-pulse {
+            0%,100% { opacity: 1; }
+            50%      { opacity: .6; }
+        }
+
+        /* Nav right actions */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-left: 0;
+            justify-self: end;
+            grid-column: 3;
+        }
+
+        /* Button styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-family: var(--font-head);
+            font-size: .88rem;
+            font-weight: 600;
+            padding: 10px 22px;
+            border-radius: var(--radius-3xl);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition), transform var(--transition), filter var(--transition), background var(--transition), color var(--transition);
+            white-space: nowrap;
+        }
+        .btn svg { width: 15px; height: 15px; }
+        .btn:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-1px);
+        }
+        .btn:active { transform: translateY(0) scale(.98); }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 48%, #9a6610 100%);
+            color: var(--navy-900);
+        }
+        .btn-primary:hover {
+            filter: brightness(1.05);
+        }
+        .btn-outline {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--grey-100);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .btn-outline:hover {
+            color: var(--accent-light);
+        }
+
+        .btn-white {
+            background: linear-gradient(145deg, #ffffff 0%, #f7f9fc 100%);
+            color: var(--navy-900);
+        }
+        .btn-white:hover {
+            filter: brightness(1.02);
+        }
+
+        .btn-sm { padding: 6px 14px; font-size: .8rem; }
+
+        /* -- MOBILE HAMBURGER ------ */
+        .nav-toggle {
+            display: none;
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            color: var(--accent);
+            margin-left: 0;
+            justify-self: end;
+            grid-column: 3;
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+        .nav-toggle:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-1px);
+        }
+        .nav-toggle svg { width: 22px; height: 22px; }
+
+        /* Mobile drawer */
+        .mobile-drawer {
+            display: none;
+            position: fixed;
+            top: 0; right: 0; bottom: 0;
+            width: 280px;
+            background: var(--white);
+            box-shadow: -4px 0 30px rgba(0,0,0,.14);
+            z-index: 400;
+            flex-direction: column;
+            padding: 20px;
+            transform: translateX(100%);
+            transition: transform .28s var(--ease-out);
+        }
+        .mobile-drawer.open { transform: translateX(0); }
+        .mobile-drawer-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(11,31,58,.45);
+            backdrop-filter: blur(3px);
+            z-index: 399;
+        }
+        .mobile-drawer-overlay.open { display: block; }
+        .drawer-close {
+            align-self: flex-end;
+            background: var(--sky);
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            color: var(--navy);
+            margin-bottom: 18px;
+        }
+        .drawer-close svg { width: 18px; height: 18px; }
+        .drawer-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-radius: var(--radius-3xl);
+            border: none;
+            box-shadow: none;
+            color: var(--slate);
+            font-weight: 500;
+            font-size: .95rem;
+            margin-bottom: 4px;
+            transition: background var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
+        }
+        .drawer-nav-item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        .drawer-nav-item:hover svg,
+        .drawer-nav-item.active svg {
+            color: var(--accent-light);
+        }
+        .drawer-nav-item:hover {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--accent-light);
+            box-shadow: var(--shadow-card);
+        }
+        .drawer-nav-item.active {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--accent);
+            font-weight: 600;
+            box-shadow: var(--shadow-card);
+        }
+        .drawer-divider { height: 1px; background: var(--border); margin: 14px 0; }
+        .drawer-cta { margin-top: 8px; width: 100%; justify-content: center; }
+
+        /* -- PAGE CONTENT WRAPPER ------ */
+        .page-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* -- ALERT / SERVICE NOTICE BANNER ------ */
+        .service-alert {
+            background: var(--warning-bg);
+            border-bottom: 1px solid color-mix(in srgb, var(--warning) 20%, transparent);
+            padding: 10px max(32px, calc((100% - var(--passenger-shell-max)) / 2));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .83rem;
+            color: var(--ink);
+        }
+        .service-alert svg { width: 16px; height: 16px; color: var(--warning); flex-shrink: 0; }
+        .service-alert strong { color: var(--warning); }
+        .service-alert .alert-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-lt);
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        /* -- CONTENT AREA ------ */
+        .content-area {
+            flex: 1;
+        }
+
+        /* -- PASSENGER PAGE COMPONENTS ------ */
+        .preview-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--sky);
+            border: 1px solid color-mix(in srgb, var(--electric) 25%, transparent);
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--navy-mid);
+            letter-spacing: .02em;
+        }
+        .preview-banner::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--electric);
+            box-shadow: 0 0 0 3px var(--electric-glow);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-mid) 55%, #1a4a8a 100%);
+            color: #fff;
+            padding: 56px max(32px, calc((100% - var(--passenger-shell-max)) / 2));
+            text-align: center;
+        }
+        .hero-section h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin-bottom: 12px;
+        }
+        .hero-section p {
+            font-size: 1.05rem;
+            color: rgba(255,255,255,.82);
+            max-width: 520px;
+            margin: 0 auto 28px;
+            line-height: 1.55;
+        }
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .hero-buttons .btn.primary {
+            background: var(--electric);
+            color: #fff;
+            border-color: var(--electric);
+        }
+        .hero-buttons .btn.primary:hover {
+            background: var(--electric-lt);
+            border-color: var(--electric-lt);
+        }
+        .hero-buttons .btn:not(.primary) {
+            background: rgba(255,255,255,.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.25);
+        }
+        .hero-buttons .btn:not(.primary):hover {
+            background: rgba(255,255,255,.18);
+        }
+
+        .dashboard-container,
+        .passenger-page {
+            max-width: var(--passenger-shell-max);
+            margin: 0 auto;
+            padding: 32px max(32px, calc((100% - var(--passenger-shell-max)) / 2));
+            width: 100%;
+        }
+        .page-intro {
+            margin-bottom: 24px;
+        }
+        .page-intro h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 8px;
+            letter-spacing: -.02em;
+        }
+        .page-intro p {
+            color: var(--slate);
+            font-size: .95rem;
+            line-height: 1.55;
+            max-width: 640px;
+        }
+
+        .dash-section {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(11,31,58,.06);
+        }
+        .dash-section h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 16px;
+        }
+        .dash-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .dash-section-head h2 { margin-bottom: 0; }
+        .dash-section-head .tag {
+            font-size: .68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--sky);
+            color: var(--electric);
+            border: 1px solid color-mix(in srgb, var(--electric) 20%, transparent);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(11,31,58,.06);
+        }
+        .filter-bar .input {
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+
+        .form-container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 32px max(32px, calc((100% - var(--passenger-shell-max)) / 2));
+        }
+        .form-container h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 8px;
+        }
+        .form-container > p {
+            color: var(--slate);
+            font-size: .92rem;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+        .form-container label {
+            display: block;
+            font-size: .72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--slate);
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+        .form-container label:first-of-type { margin-top: 0; }
+        .form-container .input,
+        .filter-bar .input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: .95rem;
+            color: var(--ink);
+            background: var(--sky-lt);
+            transition: border-color .18s, box-shadow .18s;
+        }
+        .form-container .input:focus,
+        .filter-bar .input:focus {
+            outline: none;
+            border-color: var(--electric);
+            box-shadow: 0 0 0 3px var(--electric-glow);
+            background: var(--white);
+        }
+        .form-container .btn,
+        .filter-bar .btn {
+            margin-top: 20px;
+            width: 100%;
+        }
+        .filter-bar .btn {
+            margin-top: 0;
+            width: auto;
+            flex-shrink: 0;
+        }
+
+        .form-msg {
+            display: block;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: .88rem;
+            line-height: 1.45;
+        }
+        .form-msg--ok {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+        }
+        .form-msg--warn {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
+        }
+        .form-msg--info {
+            background: var(--sky);
+            color: var(--navy-mid);
+            border: 1px solid var(--border);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .88rem;
+        }
+        .table th {
+            text-align: left;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--slate);
+            padding: 10px 12px;
+            border-bottom: 2px solid var(--border);
+            background: var(--sky-lt);
+        }
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink);
+            vertical-align: middle;
+        }
+        .table tr:hover td { background: var(--sky-lt); }
+        .table tr:last-child td { border-bottom: none; }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+        .status-pill--ok { background: var(--success-bg); color: var(--success); }
+        .status-pill--warn { background: var(--warning-bg); color: var(--warning); }
+        .status-pill--danger { background: var(--danger-bg); color: var(--danger); }
+        .status-pill--muted { background: var(--sky); color: var(--slate); }
+
+        .table-card {
+            border-radius: 12px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .contact-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .contact-info-item {
+            padding: 14px 16px;
+            background: var(--sky-lt);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .contact-info-item strong {
+            display: block;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--slate);
+            margin-bottom: 6px;
+        }
+        .contact-info-item span {
+            font-size: .92rem;
+            color: var(--navy);
+            font-weight: 500;
+        }
+
+        /* -- PASSENGER SHELL PAGES (book / track / contact / home) - */
+        .book-page .book-page-head {
+            margin-bottom: 0;
+        }
+        .book-page .book-page-head h1 {
+            margin-bottom: 0;
+        }
+        .book-page .book-layout,
+        .book-page .shell-body {
+            margin-top: 32px;
+        }
+        .book-page .shell-body--stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .book-page .shell-body--stack .dash-section--table {
+            margin-bottom: 0;
+        }
+        .schedules-page .schedules-search-section {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .schedules-page .schedules-search-card .book-form-actions {
+            margin-top: 16px;
+        }
+        .schedules-page .admin-table {
+            min-width: 640px;
+        }
+        .book-page textarea.input {
+            min-height: 128px;
+            resize: vertical;
+        }
+        .book-page .book-aside {
+            min-width: 0;
+        }
+        .book-page .book-tip-card {
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        .book-page .contact-depot-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+        }
+        .book-page .contact-depot-item {
+            min-width: 0;
+            max-width: 100%;
+            padding: 10px 12px;
+            border-radius: var(--radius-2xl);
+            background: rgba(11, 22, 40, 0.4);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .book-page .contact-depot-item strong {
+            display: block;
+            font-size: .6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--grey-400);
+            margin-bottom: 4px;
+        }
+        .book-page .contact-depot-item span {
+            display: block;
+            font-size: .78rem;
+            color: var(--grey-100);
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            hyphens: auto;
+        }
+        .book-page .table-card .table,
+        .book-page .table-card .admin-table {
+            width: 100%;
+        }
+        .book-page .table-card .table th,
+        .book-page .table-card .table td {
+            font-family: var(--font-body);
+            padding: 12px 14px;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--grey-100);
+            vertical-align: middle;
+        }
+        .book-page .table-card .table th {
+            font-size: .65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--grey-400);
+            background: rgba(11, 22, 40, 0.45);
+            width: 38%;
+        }
+        .book-page .table-card .table tr:last-child td,
+        .book-page .table-card .table tr:last-child th {
+            border-bottom: none;
+        }
+        .book-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .book-aside {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .book-tip-card {
+            padding: 18px 20px;
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-card);
+            transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+        }
+        .book-tip-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card-hover);
+            filter: brightness(1.05);
+        }
+        .book-tip-card--navy {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .book-tip-card--accent {
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 48%, #9a6610 100%);
+            border: none;
+        }
+        .book-tip-card h3 {
+            font-family: var(--font-head);
+            font-size: .88rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .book-tip-card h3 svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .book-tip-card--navy h3 {
+            color: var(--white);
+        }
+        .book-tip-card--navy h3 svg { color: var(--accent); }
+        .book-tip-card--navy p,
+        .book-tip-card--navy li {
+            font-size: .84rem;
+            color: var(--grey-200);
+            line-height: 1.5;
+        }
+        .book-tip-card--accent h3 {
+            color: #fff8eb;
+        }
+        .book-tip-card--accent h3 svg { color: #fff8eb; }
+        .book-tip-card--accent p {
+            font-size: .84rem;
+            color: rgba(253, 240, 213, 0.95);
+            line-height: 1.5;
+        }
+        .book-tip-card--accent p strong { color: #fff; }
+        .book-tip-card ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .book-tip-card li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .book-tip-card li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            margin-top: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+        }
+        .book-aside .btn-forte--ghost {
+            width: 100%;
+        }
+        .book-page .book-form-card.table-card {
+            padding: 26px 28px 28px;
+            border-radius: var(--radius-3xl);
+        }
+        .book-page .book-form-card.table-card:hover {
+            transform: none;
+            filter: none;
+        }
+        .book-form-section {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .book-form-section:last-of-type {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .book-form-section h3 {
+            font-family: var(--font-head);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .book-form-section h3 .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 100%);
+            color: var(--navy-900);
+            font-size: .75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(232, 160, 32, 0.35);
+        }
+        .book-field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 16px;
+        }
+        .book-field-grid .field-full { grid-column: 1 / -1; }
+        .book-page .field label {
+            display: block;
+            font-family: var(--font-body);
+            font-size: .65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--grey-400);
+            margin-bottom: 6px;
+        }
+        .book-page .field .input {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: var(--radius-3xl);
+            font-family: 'Outfit', sans-serif;
+            font-size: .95rem;
+            color: var(--grey-100);
+            background: rgba(11, 22, 40, 0.55);
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition), background var(--transition), transform var(--transition);
+        }
+        .book-page .field .input::placeholder {
+            color: var(--grey-400);
+            opacity: .85;
+        }
+        .book-page .field .input:hover {
+            box-shadow: var(--shadow-card-hover);
+        }
+        .book-page .field .input:focus {
+            outline: none;
+            border: none;
+            box-shadow: var(--shadow-card-hover), 0 0 0 3px rgba(232, 160, 32, 0.18);
+            background: rgba(11, 22, 40, 0.7);
+        }
+        .book-page select.input {
+            appearance: none;
+            cursor: pointer;
+            padding-right: 42px;
+            background-color: rgba(11, 22, 40, 0.55);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A9BB5' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+        .book-page select.input option {
+            background: var(--navy-800);
+            color: var(--grey-100);
+        }
+        .book-page .field-hint {
+            display: block;
+            margin-top: 6px;
+            font-size: .76rem;
+            color: var(--grey-400);
+        }
+        .book-price-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .book-price-wrap .input {
+            max-width: 140px;
+        }
+        .book-price-badge {
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(232, 160, 32, 0.12);
+            border: 1px solid rgba(232, 160, 32, 0.35);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+        .book-form-actions {
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .book-form-actions .btn-forte--primary,
+        .book-form-actions input.btn-forte--primary {
+            width: auto;
+            min-width: 200px;
+            max-width: 280px;
+            padding: 14px 36px;
+            font-size: 1rem;
+            box-shadow: var(--shadow-card);
+        }
+        .book-form-actions .btn-forte--primary:hover,
+        .book-form-actions input.btn-forte--primary:hover {
+            box-shadow: var(--shadow-card-hover);
+        }
+        .book-form-actions .form-msg {
+            width: 100%;
+            text-align: center;
+        }
+        .book-page .form-msg {
+            margin-top: 14px;
+            border-radius: var(--radius-3xl);
+        }
+        .book-page .form-msg--ok {
+            background: rgba(26, 122, 74, 0.25);
+            color: #8ee4b0;
+            border-color: rgba(142, 228, 176, 0.35);
+        }
+        .book-page .form-msg--warn {
+            background: rgba(217, 119, 6, 0.2);
+            color: #fcd34d;
+            border-color: rgba(252, 211, 77, 0.35);
+        }
+
+        @media (max-width: 960px) {
+            .book-layout { grid-template-columns: 1fr; }
+            .book-aside {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .book-aside .btn-forte--ghost { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+            .book-page .book-form-card.table-card {
+                padding: 20px 18px 22px;
+                border-radius: var(--radius-2xl);
+            }
+            .book-field-grid { grid-template-columns: 1fr; }
+            .book-aside { grid-template-columns: 1fr; }
+            .book-page .contact-depot-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .contact-page .book-tip-card--depot .contact-depot-grid {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            }
+        }
+        @media (max-width: 380px) {
+            .contact-page .book-tip-card--depot .contact-depot-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .dashboard-container,
+            .passenger-page,
+            .form-container {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            .hero-section { padding-top: 40px; padding-bottom: 40px; }
+            .filter-bar .btn { width: 100%; }
+        }
+
+        /* -- PASSENGER HOME (Forte admin dashboard look) ------ */
+        body:has(.passenger-home) {
+            background: var(--navy-900);
+        }
+        body:has(.passenger-home) .page-wrapper,
+        body:has(.passenger-home) .content-area {
+            background: transparent;
+        }
+        body:has(.passenger-home) .announce-bar {
+            position: relative;
+            z-index: 301;
+            background: rgba(11, 22, 40, 0.72);
+            backdrop-filter: blur(8px);
+        }
+        body:has(.passenger-home) .site-nav {
+            position: sticky;
+            z-index: 300;
+            background: rgba(11, 22, 40, 0.82);
+            backdrop-filter: blur(10px);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+        }
+        body:has(.passenger-home) .nav-logo-text,
+        body:has(.passenger-home) .nav-item,
+        body:has(.passenger-home) .nav-toggle {
+            color: var(--grey-100);
+        }
+        body:has(.passenger-home) .nav-logo-text span { color: var(--accent); }
+        body:has(.passenger-home) .nav-item:hover {
+            color: var(--accent-light);
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            box-shadow: var(--shadow-card);
+        }
+        body:has(.passenger-home) .nav-item.active {
+            color: var(--accent);
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            box-shadow: var(--shadow-card);
+            border-radius: var(--radius-3xl);
+        }
+        body:has(.passenger-home) .nav-logo-mark {
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 100%);
+            box-shadow: var(--shadow-card);
+        }
+        .page-wrapper:has(.passenger-home) .service-alert {
+            display: none !important;
+        }
+        .content-area:has(.passenger-home) {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+        }
+        .passenger-home {
+            position: relative;
+            min-height: 100vh;
+            overflow-x: clip;
+            margin: 0;
+            padding: 0;
+        }
+        .passenger-home::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url('<%= ResolveUrl("~/Images/Hero/hero8.jpg") %>') center center / cover no-repeat;
+            z-index: 0;
+        }
+        .passenger-home::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(11, 22, 40, 0.82) 0%,
+                rgba(17, 34, 64, 0.72) 45%,
+                rgba(11, 22, 40, 0.88) 100%
+            );
+            z-index: 0;
+            pointer-events: none;
+        }
+        .passenger-home-inner {
+            position: relative;
+            z-index: 1;
+            max-width: var(--passenger-shell-max);
+            margin: 0 auto;
+            padding: 16px max(32px, calc((100% - var(--passenger-shell-max)) / 2)) 48px;
+            width: 100%;
+            min-width: 0;
+        }
+        .passenger-home .home-tables-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .passenger-home .home-tables-row .dash-section--table {
+            margin-bottom: 0;
+            min-width: 0;
+        }
+        .passenger-home .home-tables-row .admin-table {
+            min-width: 380px;
+        }
+        .passenger-home .card-row:first-child {
+            margin-top: 0;
+        }
+
+        .passenger-home .admin-page-head { margin-bottom: 8px; }
+        .passenger-home .admin-page-divider {
+            display: block;
+            width: 100%;
+            height: 4px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(232, 160, 32, 0.2) 12%,
+                rgba(232, 160, 32, 0.65) 32%,
+                rgba(240, 176, 48, 1) 50%,
+                rgba(232, 160, 32, 0.65) 68%,
+                rgba(232, 160, 32, 0.2) 88%,
+                transparent 100%
+            );
+            box-shadow:
+                0 1px 3px rgba(232, 160, 32, 0.35),
+                0 4px 16px rgba(232, 160, 32, 0.18);
+        }
+        .passenger-home .admin-page-title-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .passenger-home .admin-page-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-card);
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+        .passenger-home .admin-page-head:hover .admin-page-icon {
+            box-shadow: var(--shadow-card-hover);
+            transform: scale(1.04);
+        }
+        .passenger-home .admin-page-icon svg {
+            width: 22px;
+            height: 22px;
+            color: var(--navy-900);
+        }
+        .passenger-home .admin-page-head h1 {
+            font-family: var(--font-head);
+            font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+        .passenger-home .admin-page-head p {
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--grey-200);
+            line-height: 1.55;
+            max-width: 560px;
+            margin: 0;
+        }
+
+        .passenger-home-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .btn-forte {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: var(--radius-3xl);
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: box-shadow var(--transition), transform var(--transition), filter var(--transition);
+        }
+        .btn-forte--primary {
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 48%, #9a6610 100%);
+            color: var(--navy-900);
+            box-shadow: var(--shadow-card);
+        }
+        .btn-forte--primary:hover {
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            color: var(--navy-900);
+        }
+        .btn-forte--ghost {
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            color: var(--grey-100);
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .btn-forte--ghost:hover {
+            color: var(--accent-light);
+            box-shadow: var(--shadow-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .preview-banner--dark {
+            background: rgba(11, 22, 40, 0.55);
+            border: 1px solid rgba(232, 160, 32, 0.35);
+            color: var(--accent-light);
+            margin-bottom: 24px;
+        }
+        .preview-banner--dark::before {
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(232, 160, 32, 0.25);
+        }
+
+        .passenger-home .card-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 900px) {
+            .passenger-home .card-row { grid-template-columns: 1fr; }
+        }
+
+        .passenger-home .dash-stat {
+            border: none;
+            border-radius: var(--radius-card);
+            padding: 1.35rem 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            min-height: 120px;
+            box-shadow: var(--shadow-card);
+            transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+        }
+        .passenger-home .dash-stat:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card-hover);
+            filter: brightness(1.06);
+        }
+        .passenger-home .dash-stat--accent {
+            background: linear-gradient(145deg, #e8a020 0%, #c48618 48%, #9a6610 100%);
+        }
+        .passenger-home .dash-stat--accent .dash-stat-label { color: rgba(253, 240, 213, 0.95); }
+        .passenger-home .dash-stat--accent .dash-stat-value { color: #fff8eb; }
+        .passenger-home .dash-stat--accent .dash-stat-meta { color: rgba(253, 240, 213, 0.88); }
+        .passenger-home .dash-stat--accent .dash-stat-icon {
+            background: linear-gradient(145deg, #5c3d08 0%, #3d2805 100%);
+            box-shadow: 0 6px 18px rgba(61, 40, 5, 0.45);
+        }
+        .passenger-home .dash-stat--accent .dash-stat-icon svg { color: var(--accent-light); }
+        .passenger-home .dash-stat--navy {
+            background: linear-gradient(145deg, #3d6fa8 0%, #2e5f9e 45%, #1a3358 100%);
+        }
+        .passenger-home .dash-stat--navy .dash-stat-label { color: rgba(214, 228, 247, 0.92); }
+        .passenger-home .dash-stat--navy .dash-stat-value { color: var(--navy-50); }
+        .passenger-home .dash-stat--navy .dash-stat-meta { color: rgba(214, 228, 247, 0.82); }
+        .passenger-home .dash-stat--navy .dash-stat-icon {
+            background: linear-gradient(145deg, #0b1628 0%, #112240 100%);
+            box-shadow: 0 6px 18px rgba(11, 22, 40, 0.5);
+        }
+        .passenger-home .dash-stat--navy .dash-stat-icon svg { color: var(--navy-100); }
+        .passenger-home .dash-stat--success {
+            background: linear-gradient(145deg, #22a066 0%, #1a7a4a 48%, #0f5c38 100%);
+        }
+        .passenger-home .dash-stat--success .dash-stat-label { color: rgba(200, 245, 220, 0.95); }
+        .passenger-home .dash-stat--success .dash-stat-value { color: #d4fce8; }
+        .passenger-home .dash-stat--success .dash-stat-meta { color: rgba(200, 245, 220, 0.88); }
+        .passenger-home .dash-stat--success .dash-stat-icon {
+            background: linear-gradient(145deg, #064a2e 0%, #083d27 100%);
+            box-shadow: 0 6px 18px rgba(6, 74, 46, 0.45);
+        }
+        .passenger-home .dash-stat--success .dash-stat-icon svg { color: #8ee4b0; }
+        .passenger-home .dash-stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .passenger-home .dash-stat-icon svg { width: 20px; height: 20px; }
+        .passenger-home .dash-stat-body { flex: 1; min-width: 0; }
+        .passenger-home .dash-stat-label {
+            font-family: var(--font-body);
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.35rem;
+        }
+        .passenger-home .dash-stat-value {
+            font-family: var(--font-head);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 0.35rem;
+        }
+        .passenger-home .dash-stat-meta { font-size: 0.8rem; line-height: 1.4; }
+
+        .passenger-home .dash-section--table {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            margin-bottom: 24px;
+        }
+        .passenger-home .dash-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+        .passenger-home .dash-section-head h2 {
+            font-family: var(--font-head);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--white);
+            margin: 0;
+        }
+        .passenger-home .dash-section-head .tag {
+            font-family: var(--font-body);
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(232, 160, 32, 0.12);
+            border: 1px solid rgba(232, 160, 32, 0.35);
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .passenger-home .table-card {
+            border: none;
+            border-radius: var(--radius-3xl);
+            background: linear-gradient(145deg, var(--navy-800) 0%, var(--navy-700) 100%);
+            box-shadow: var(--shadow-card);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            transition: box-shadow var(--transition);
+        }
+        .passenger-home .table-card:hover {
+            box-shadow: var(--shadow-card-hover);
+        }
+        .passenger-home .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            margin: 0;
+            min-width: 520px;
+        }
+        .passenger-home .admin-table th {
+            font-family: var(--font-body);
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--grey-400);
+            text-align: left;
+            padding: 12px 14px;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(11, 22, 40, 0.45);
+        }
+        .passenger-home .admin-table td {
+            padding: 12px 14px;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--grey-100);
+            vertical-align: middle;
+        }
+        .passenger-home .admin-table tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .passenger-home .admin-table tr:last-child td { border-bottom: none; }
+
+        @media (max-width: 1100px) {
+            .passenger-home .home-tables-row {
+                grid-template-columns: 1fr;
+            }
+            .passenger-home .home-tables-row .dash-section--table {
+                margin-bottom: 24px;
+            }
+            .passenger-home .home-tables-row .dash-section--table:last-child {
+                margin-bottom: 0;
+            }
+        }
+        @media (max-width: 900px) {
+            .passenger-home-inner {
+                padding: 12px 20px 40px;
+            }
+            .passenger-home-actions .btn-forte { flex: 1 1 100%; }
+        }
+        @media (max-width: 480px) {
+            .passenger-home .admin-page-icon { width: 42px; height: 42px; }
+            .passenger-home .table-card { border-radius: var(--radius-2xl); }
+        }
+
+        /* -- FOOTER ------ */
+        .site-footer {
+            background: var(--footer-bg);
+            color: rgba(255,255,255,.65);
+        }
+
+        .footer-inner {
+            width: 100%;
+            max-width: none;
+            margin: 0 auto;
+            padding: 28px 48px 16px;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 20px 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .footer-brand {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .footer-top > .footer-socials {
+            grid-column: 1;
+            grid-row: 2;
+            align-self: start;
+        }
+        .footer-top > .footer-col:nth-child(2) {
+            grid-column: 2;
+            grid-row: 1 / -1;
+        }
+        .footer-top > .footer-col:nth-child(3) {
+            grid-column: 3;
+            grid-row: 1 / -1;
+        }
+        .footer-col--contact {
+            grid-column: 4;
+            grid-row: 1 / -1;
+        }
+
+        /* Brand column */
+        .footer-brand .fb-logo {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 10px;
+        }
+        .footer-brand .fb-mark {
+            width: 34px; height: 34px;
+            background: var(--electric);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .footer-brand .fb-mark svg { width: 18px; height: 18px; fill: #fff; }
+        .footer-brand .fb-name {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+        .footer-brand p {
+            font-size: .8rem;
+            line-height: 1.5;
+            max-width: 280px;
+            margin-bottom: 12px;
+        }
+        /* Social icons */
+        .footer-socials {
+            display: flex;
+            gap: 8px;
+        }
+        .social-btn {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.1);
+            display: flex; align-items: center; justify-content: center;
+            transition: background .18s;
+        }
+        .social-btn:hover { background: var(--electric); border-color: var(--electric); }
+        .social-btn svg { width: 15px; height: 15px; fill: rgba(255,255,255,.7); }
+        .social-btn:hover svg { fill: #fff; }
+
+        /* Footer columns */
+        .footer-col h5 {
+            font-family: 'Syne', sans-serif;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .footer-col ul li {
+            margin-bottom: 6px;
+        }
+        .footer-col ul li a {
+            font-size: .83rem;
+            transition: color .15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .footer-col ul li a:hover { color: var(--electric-lt); }
+        .footer-col ul li a svg { width: 12px; height: 12px; opacity: .5; }
+
+        /* Contact info items */
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 12px;
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+        .contact-item svg { width: 14px; height: 14px; color: var(--electric-lt); flex-shrink: 0; margin-top: 2px; }
+
+        /* Footer bottom */
+        .footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            font-size: .72rem;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .footer-legal { display: flex; gap: 20px; }
+        .footer-legal a:hover { color: var(--electric-lt); }
+
+        /* -- RESPONSIVE ------ */
+        @media (max-width: 900px) {
+            .site-nav {
+                grid-template-columns: 1fr auto;
+            }
+            .nav-links, .nav-actions { display: none; }
+            .nav-toggle { display: flex; }
+            .mobile-drawer { display: flex; }
+            .footer-inner { padding: 20px 24px 12px; }
+            .footer-top {
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "brand brand"
+                    "passenger info"
+                    "contact contact"
+                    "socials socials";
+                gap: 14px 16px;
+            }
+            .footer-brand {
+                grid-area: brand;
+                grid-column: auto;
+                grid-row: auto;
+            }
+            .footer-top > .footer-col:nth-child(2) {
+                grid-area: passenger;
+                grid-column: auto;
+                grid-row: auto;
+            }
+            .footer-top > .footer-col:nth-child(3) {
+                grid-area: info;
+                grid-column: auto;
+                grid-row: auto;
+            }
+            .footer-col--contact {
+                grid-area: contact;
+                grid-column: auto;
+                grid-row: auto;
+            }
+            .footer-top > .footer-socials {
+                grid-area: socials;
+                grid-column: auto;
+                grid-row: auto;
+                justify-content: flex-start;
+                margin-top: 4px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            .footer-brand p { display: none; }
+        }
+        @media (max-width: 768px) {
+            .footer-inner { padding: 16px 20px 10px; }
+            .footer-top {
+                gap: 12px 14px;
+                padding-bottom: 12px;
+            }
+            .footer-brand .fb-logo { margin-bottom: 4px; }
+            .footer-brand .fb-name { font-size: .95rem; }
+            .footer-socials { gap: 6px; }
+            .social-btn { width: 30px; height: 30px; }
+            .footer-col h5 {
+                margin-bottom: 5px;
+                font-size: .66rem;
+            }
+            .footer-col ul li { margin-bottom: 3px; }
+            .footer-col ul li a { font-size: .76rem; }
+            .footer-col ul li a svg { width: 10px; height: 10px; }
+            .contact-item {
+                margin-bottom: 6px;
+                font-size: .74rem;
+                gap: 6px;
+            }
+            .contact-item svg { width: 12px; height: 12px; }
+            .footer-bottom {
+                padding-top: 8px;
+                font-size: .68rem;
+                gap: 6px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .footer-legal {
+                gap: 10px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .footer-legal a { font-size: .68rem; }
+        }
+        @media (max-width: 560px) {
+            .footer-top {
+                grid-template-areas:
+                    "brand brand"
+                    "passenger passenger"
+                    "contact contact"
+                    "socials socials";
+            }
+            .footer-top .footer-col:nth-child(3) { display: none; }
+            .footer-top > .footer-socials {
+                justify-content: center;
+            }
+            .footer-inner { padding: 12px 16px 8px; }
+            .footer-brand .fb-mark {
+                width: 32px;
+                height: 32px;
+            }
+            .footer-brand .fb-mark svg { width: 16px; height: 16px; }
+            .footer-col--contact .contact-item:nth-child(n+3) { display: none; }
+            .announce-bar .announce-dismiss { display: none; }
+        }
+        @media (max-width: 400px) {
+            .footer-top { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+            .footer-inner { padding: 10px 14px 6px; }
+            .footer-bottom { padding-top: 6px; }
+        }
+
+        /* -- PAGE-ENTRY ANIMATION ------ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .content-area > * {
+            animation: fadeUp .45s var(--ease-out) both;
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="MainForm" runat="server">
+
+        <!-- ====== ANNOUNCEMENT BAR ====== -->
+        <asp:Panel ID="pnlAnnounce" runat="server" CssClass="announce-bar" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <asp:Literal ID="litAnnounce" runat="server"
+                Text="" />
+            <button class="announce-dismiss" type="button" onclick="this.parentElement.style.display='none'" aria-label="Dismiss">x</button>
+        </asp:Panel>
+
+        <!-- ====== NAVBAR ====== -->
+        <nav class="site-nav" id="siteNav">
+
+            <!-- Logo -->
+            <a href="Home.aspx" class="nav-logo">
+                <div class="nav-logo-mark">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17 3H7C5.34 3 4 4.34 4 6v10c0 1.3.84 2.4 2 2.82V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h6v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.18C19.16 18.4 20 17.3 20 16V6c0-1.66-1.34-3-3-3zm-9 12c-.83 0-1.5-.67-1.5-1.5S7.17 12 8 12s1.5.67 1.5 1.5S8.83 15 8 15zm8 0c-.83 0-1.5-.67-1.5-1.5S15.17 12 16 12s1.5.67 1.5 1.5S16.83 15 16 15zM18 9H6V6h12v3z"/>
+                    </svg>
+                </div>
+                <div class="nav-logo-text">Forte <span>Bus</span></div>
+            </a>
+
+            <!-- Desktop nav links -->
+            <div class="nav-links">
+
+                <a class="nav-item <%= GetNavClass("Home") %>" href="Home.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    Home
+                </a>
+
+                <a class="nav-item <%= GetNavClass("ViewSchedules") %>" href="ViewSchedules.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8"  y1="2" x2="8"  y2="6"/>
+                        <line x1="3"  y1="10" x2="21" y2="10"/>
+                    </svg>
+                    Schedules
+                </a>
+
+                <a class="nav-item <%= GetNavClass("BookTicket") %>" href="BookTicket.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 12c0-1.1.9-2 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2z"/>
+                    </svg>
+                    Book a Ticket
+                </a>
+                
+
+                <a class="nav-item <%= GetNavClass("TrackBus") %>" href="TrackBus.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    </svg>
+                    Track Bus
+                    <span class="nav-badge live">LIVE</span>
+                </a>
+
+                <a class="nav-item <%= GetNavClass("MyTickets") %>" href="MyTickets.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 000 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2v-1a2 2 0 000-4V9z"/><line x1="13" y1="7" x2="13" y2="17" stroke-dasharray="2 2"/></svg>
+                    My Tickets
+                </a>
+
+                <a class="nav-item <%= GetNavClass("Contact") %>" href="Contact.aspx">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                    </svg>
+                    Contact
+                </a>
+
+            </div>
+
+            <!-- Desktop right actions -->
+            <div class="nav-actions">
+                <asp:ContentPlaceHolder ID="NavActions" runat="server">
+                    <a class="btn btn-primary btn-sm" href="BookTicket.aspx">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5"  y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Book Now
+                    </a>
+                </asp:ContentPlaceHolder>
+                 <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn btn-primary btn-sm"
+        OnClick="btnLogout_Click" CausesValidation="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Sign Out
+    </asp:LinkButton>
+            </div>
+
+            <!-- Mobile hamburger -->
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="6"  x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+
+        </nav>
+        <!-- ====== /NAVBAR ====== -->
+
+        <!-- ====== MOBILE DRAWER ====== -->
+        <div class="mobile-drawer-overlay" id="drawerOverlay"></div>
+        <div class="mobile-drawer" id="mobileDrawer">
+            <button class="drawer-close" id="drawerClose" type="button" aria-label="Close menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6"  x2="6" y2="18"/>
+                    <line x1="6"  y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+            |<asp:LinkButton ID="btnDrawerLogout" runat="server" CssClass="btn btn-primary drawer-cta"
+    OnClick="btnLogout_Click" CausesValidation="false">
+    Sign Out
+</asp:LinkButton>
+
+            <a class="drawer-nav-item <%= GetNavClass("Home") %>" href="Home.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                Home
+            </a>
+            <a class="drawer-nav-item <%= GetNavClass("ViewSchedules") %>" href="ViewSchedules.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8"  y1="2" x2="8"  y2="6"/>
+                    <line x1="3"  y1="10" x2="21" y2="10"/>
+                </svg>
+                Schedules
+            </a>
+            <a class="drawer-nav-item <%= GetNavClass("BookTicket") %>" href="BookTicket.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 12c0-1.1.9-2 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2z"/>
+                </svg>
+                Book a Ticket
+            </a>
+            <a class="drawer-nav-item <%= GetNavClass("TrackBus") %>" href="TrackBus.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                </svg>
+                Track Bus
+                <span class="nav-badge live" style="margin-left:auto;">LIVE</span>
+            </a>
+            <a class="drawer-nav-item <%= GetNavClass("MyTickets") %>" href="MyTickets.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 012-2h14a2 2 0 012 2v1a2 2 0 000 4v1a2 2 0 01-2 2H5a2 2 0 01-2-2v-1a2 2 0 000-4V9z"/><line x1="13" y1="7" x2="13" y2="17" stroke-dasharray="2 2"/></svg>
+                My Tickets
+            </a>
+            <a class="drawer-nav-item <%= GetNavClass("Contact") %>" href="Contact.aspx">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                </svg>
+                Contact
+            </a>
+
+            <div class="drawer-divider"></div>
+            <a class="btn btn-primary drawer-cta" href="BookTicket.aspx">Book a Ticket Now</a>
+        </div>
+        <!-- ====== /MOBILE DRAWER ====== -->
+
+        <!-- ====== PAGE BODY ====== -->
+        <div class="page-wrapper">
+
+            <!-- Service alert banner (toggle visible from child pages) -->
+            <asp:Panel ID="pnlServiceAlert" runat="server" Visible="false" CssClass="service-alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <asp:Label ID="lblServiceAlert" runat="server" Text="" />
+                <button class="alert-close" type="button"
+                    onclick="this.parentElement.style.display='none'" aria-label="Dismiss">x</button>
+            </asp:Panel>
+
+            <!-- Child page content (no padding - pages control their own layout) -->
+            <div class="content-area">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </div>
+
+        </div>
+        <!-- ====== /PAGE BODY ====== -->
+
+        <!-- ====== FOOTER ====== -->
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-top">
+
+                    <!-- Brand -->
+                    <div class="footer-brand">
+                        <div class="fb-logo">
+                            <div class="fb-mark">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17 3H7C5.34 3 4 4.34 4 6v10c0 1.3.84 2.4 2 2.82V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h6v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.18C19.16 18.4 20 17.3 20 16V6c0-1.66-1.34-3-3-3z"/>
+                                </svg>
+                            </div>
+                            <div class="fb-name">Forte Bus Depot</div>
+                        </div>
+                        <p>Bus transport for University of Fort Hare students in East London: from the depot and the residential areas to the East London campus in the morning, and back home in the afternoon.</p>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="footer-col">
+                        <h5>Passenger</h5>
+                        <ul>
+                            <li><a href="Home.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Home</a></li>
+                            <li><a href="ViewSchedules.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>View Schedules</a></li>
+                            <li><a href="BookTicket.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Book a Ticket</a></li>
+                            <li><a href="TrackBus.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Track My Bus</a></li>
+                            <li><a href="MyTickets.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>My Tickets</a></li>
+                            <li><a href="Contact.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Contact Depot</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Information -->
+                    <div class="footer-col">
+                        <h5>Information</h5>
+                        <ul>
+                            <li><a href="Home.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Routes and alerts</a></li>
+                            <li><a href="TrackBus.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Route map</a></li>
+                            <li><a href="Contact.aspx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>Lost property</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact -->
+                    <div class="footer-col footer-col--contact">
+                        <h5>Contact Us</h5>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.82 19.79 19.79 0 01.1 2.2 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.45-.45a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+                            </svg>
+                            <asp:Literal ID="litFooterPhone" runat="server" />
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22,6 12,13 2,6"/>
+                            </svg>
+                            <asp:Literal ID="litFooterEmail" runat="server" />
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                            </svg>
+                            <asp:Literal ID="litFooterAddress" runat="server" />
+                        </div>
+                        <div class="contact-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            Weekdays: 06:00 - 18:00
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer bottom -->
+                <div class="footer-bottom">
+                    <span>(c) <asp:Literal ID="litYear" runat="server" /> Forte Bus Depot. All rights reserved.</span>
+                </div>
+            </div>
+        </footer>
+        <!-- ====== /FOOTER ====== -->
+
+    </form>
+
+    <script>
+        // -- Sticky nav shadow on scroll ------
+        const nav = document.getElementById('siteNav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 8);
+        }, { passive: true });
+
+        // -- Mobile drawer ------
+        const toggle  = document.getElementById('navToggle');
+        const drawer  = document.getElementById('mobileDrawer');
+        const overlay = document.getElementById('drawerOverlay');
+        const close   = document.getElementById('drawerClose');
+
+        function openDrawer()  { drawer.classList.add('open');  overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+
+        toggle?.addEventListener('click',  openDrawer);
+        overlay?.addEventListener('click', closeDrawer);
+        close?.addEventListener('click',   closeDrawer);
+
+        // Close on nav click inside drawer
+        drawer?.querySelectorAll('.drawer-nav-item').forEach(el =>
+            el.addEventListener('click', closeDrawer));
+    </script>
+
+    <%-- Forte Help: navigation help assistant (rule-based, runs in the browser; no server call) --%>
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Scripts/helpbot/helpbot.css") %>" />
+    <script src="<%= ResolveUrl("~/Scripts/helpbot/helpbot-kb.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Scripts/helpbot/helpbot.js") %>" data-role="passenger" data-base="<%= ResolveUrl("~/") %>"></script>
+</body>
+</html>
+

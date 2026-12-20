@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    name: Unit tests (.NET 8, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test core library
+        run: dotnet test tests/ForteBusDepot.Core.Tests/ForteBusDepot.Core.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+
+  database:
+    name: Database scripts (SQL Server 2022)
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Ci-Only-Passw0rd!' -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run schema, routes and demo data
+        run: |
+          SQLCMD="docker exec -i ${{ job.services.sql.id }} /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -I -b"
+          KEY=$(openssl rand -base64 48)
+          $SQLCMD < database/01_schema.sql
+          $SQLCMD < database/02_routes.sql
+          $SQLCMD -v SigningKey="$KEY" < database/03_demo_data.sql | tee demo.log
+          grep -q "Demonstration data committed." demo.log
+
+  build-web:
+    name: Build web app (.NET Framework 4.7.2, Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: nuget/setup-nuget@v2
+      - name: Restore NuGet packages
+        run: nuget restore ForteBusDepot.sln
+      - name: Build solution
+        run: msbuild ForteBusDepot.sln -p:Configuration=Release -verbosity:minimal

@@ -1,0 +1,199 @@
+/*
+ * Forte Help - navigation help assistant styles
+ * Every class starts with "fh-" so nothing here can restyle a portal page,
+ * and nothing in a portal stylesheet is likely to restyle the widget.
+ */
+.fh-launcher, .fh-panel {
+    --fh-ink: #14213d;
+    --fh-muted: #5b6475;
+    --fh-accent: #1f4e8c;
+    --fh-accent-ink: #ffffff;
+    --fh-bg: #ffffff;
+    --fh-soft: #eef2f8;
+    --fh-line: #d8dee8;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    box-sizing: border-box;
+}
+.fh-panel *, .fh-launcher * { box-sizing: border-box; }
+
+/* ---- Launcher button ---- */
+.fh-launcher {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9000;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--fh-accent);
+    color: var(--fh-accent-ink);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(20, 33, 61, 0.28);
+}
+.fh-launcher svg { width: 22px; height: 22px; }
+.fh-launcher:hover { filter: brightness(1.1); }
+.fh-launcher:focus-visible, .fh-panel button:focus-visible, .fh-input:focus-visible, .fh-link:focus-visible {
+    outline: 3px solid #f2a900;
+    outline-offset: 2px;
+}
+.fh-launcher.fh-hidden { display: none; }
+
+/* ---- Panel ---- */
+.fh-panel {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9001;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    max-width: calc(100vw - 32px);
+    height: 520px;
+    max-height: calc(100vh - 40px);
+    overflow: hidden;
+    border: 1px solid var(--fh-line);
+    border-radius: 14px;
+    background: var(--fh-bg);
+    color: var(--fh-ink);
+    box-shadow: 0 16px 40px rgba(20, 33, 61, 0.25);
+}
+.fh-panel[hidden] { display: none; }
+
+.fh-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 12px 12px 16px;
+    background: var(--fh-accent);
+    color: var(--fh-accent-ink);
+}
+.fh-titles { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fh-titles strong { font-size: 15px; }
+.fh-titles span { font-size: 12px; opacity: 0.85; }
+.fh-icon-btn {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.fh-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* ---- Conversation ---- */
+.fh-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--fh-soft);
+}
+.fh-msg { display: flex; margin-bottom: 10px; }
+.fh-user { justify-content: flex-end; }
+.fh-bubble {
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--fh-bg);
+    border: 1px solid var(--fh-line);
+    overflow-wrap: anywhere;
+}
+.fh-user .fh-bubble {
+    background: var(--fh-accent);
+    border-color: var(--fh-accent);
+    color: var(--fh-accent-ink);
+}
+.fh-bubble p { margin: 0; }
+.fh-bubble ol { margin: 8px 0 0; padding-left: 20px; }
+.fh-bubble li { margin: 2px 0; }
+.fh-link {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--fh-soft);
+    color: var(--fh-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+.fh-link:hover { text-decoration: underline; }
+
+/* ---- Suggestions ---- */
+.fh-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px 4px;
+    border-top: 1px solid var(--fh-line);
+}
+.fh-chip {
+    padding: 6px 10px;
+    border: 1px solid var(--fh-accent);
+    border-radius: 16px;
+    background: var(--fh-bg);
+    color: var(--fh-accent);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+}
+.fh-chip:hover { background: var(--fh-soft); }
+
+/* ---- Input ---- */
+.fh-bar { display: flex; gap: 8px; padding: 8px 12px 6px; }
+.fh-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--fh-line);
+    border-radius: 10px;
+    background: var(--fh-bg);
+    color: var(--fh-ink);
+    font: inherit;
+}
+.fh-send {
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fh-accent);
+    color: var(--fh-accent-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fh-foot {
+    margin: 0;
+    padding: 0 12px 10px;
+    color: var(--fh-muted);
+    font-size: 11.5px;
+}
+
+/* ---- Phones: the panel fills the screen ---- */
+@media (max-width: 520px) {
+    .fh-launcher { right: 14px; bottom: 14px; }
+    .fh-panel {
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        max-width: 100vw;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border: 0;
+    }
+}
+
+@media print {
+    .fh-launcher, .fh-panel { display: none !important; }
+}
