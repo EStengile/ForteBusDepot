@@ -51,7 +51,7 @@ namespace ForteBusDepot.Web.MasterPages
 
         private string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString; }
+            get { return DbConfig.ConnectionString; }
         }
 
         protected void Page_Load(object sender, EventArgs e)

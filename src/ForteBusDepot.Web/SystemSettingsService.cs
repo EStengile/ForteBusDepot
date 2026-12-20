@@ -91,7 +91,7 @@ namespace ForteBusDepot.Web
             try
             {
                 using (var con = new SqlConnection(
-                    ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString))
+                    DbConfig.ConnectionString))
                 using (var cmd = new SqlCommand(@"
                     SELECT TOP (1) SystemName, SupportEmail, ContactNumber,
                                    DefaultTicketPrice, SystemStatus

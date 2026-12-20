@@ -16,7 +16,7 @@ namespace ForteBusDepot.Web
                     ? null : HttpContext.Current.Session["UserID"];
                 int? actorId = sessionUserId != null && int.TryParse(sessionUserId.ToString(), out userId) ? (int?)userId : null;
 
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString))
+                using (var connection = new SqlConnection(DbConfig.ConnectionString))
                 using (var command = new SqlCommand(@"INSERT INTO dbo.AuditLogs (UserID, ActionPerformed, ActionDate)
                     VALUES (@UserID, @ActionPerformed, GETDATE())", connection))
                 {

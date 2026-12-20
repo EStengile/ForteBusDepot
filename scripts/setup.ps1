@@ -14,8 +14,8 @@
 
 .PARAMETER Server
     SQL Server instance. Default: (localdb)\MSSQLLocalDB, installed with Visual Studio.
-    Use .\SQLEXPRESS for SQL Server Express; the connection string in Web.config is
-    updated to match.
+    Use .\SQLEXPRESS for SQL Server Express; this machine's Web.secrets.config gets a
+    connection string override to match (Web.config keeps the LocalDB default).
 
 .PARAMETER Force
     Rebuild the database without asking, even if it already exists.
@@ -76,12 +76,18 @@ if ([string]::IsNullOrWhiteSpace($signingKey) -or $signingKey.Length -lt 32 -or 
 }
 
 # --- 2. Connection string --------------------------------------------------------
+# Web.config keeps the LocalDB default; another server is set as a local override in the
+# git-ignored Web.secrets.config, which DbConfig.cs reads first.
 if ($Server -ne "(localdb)\MSSQLLocalDB") {
-    Write-Step "Pointing Web.config at $Server"
-    [xml]$config = Get-Content $webConfig
-    $node = $config.configuration.connectionStrings.add | Where-Object { $_.name -eq "ForteBusDB" }
-    $node.connectionString = "Data Source=$Server;Initial Catalog=ForteBusDepotDB;Integrated Security=True;TrustServerCertificate=True"
-    $config.Save($webConfig)
+    Write-Step "Pointing this machine at $Server (Web.secrets.config)"
+    $node = $secretsXml.appSettings.add | Where-Object { $_.key -eq "ConnectionStrings:ForteBusDB" }
+    if (-not $node) {
+        $node = $secretsXml.CreateElement("add")
+        $node.SetAttribute("key", "ConnectionStrings:ForteBusDB")
+        [void]$secretsXml.appSettings.AppendChild($node)
+    }
+    $node.SetAttribute("value", "Data Source=$Server;Initial Catalog=ForteBusDepotDB;Integrated Security=True;TrustServerCertificate=True")
+    $secretsXml.Save($secrets)
 }
 
 # --- 3. Database -----------------------------------------------------------------

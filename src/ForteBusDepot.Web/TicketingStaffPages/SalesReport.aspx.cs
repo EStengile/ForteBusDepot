@@ -26,7 +26,7 @@ namespace ForteBusDepot.Web.MasterPages
     {
         // Web.config connection name (change spec 1.1 - the name is ForteBusDB).
         private readonly string _connectionString =
-            ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString;
+            DbConfig.ConnectionString;
 
         // Only paid tickets count as sales (group decision, 7 November 2026).
         // Pending bookings are not income until they are paid, and cancelled or

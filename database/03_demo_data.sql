@@ -45,6 +45,11 @@
 --
 --  To start over with fresh dates, run scripts\setup.ps1 -Reset.
 -- =====================================================================
+
+-- Required for the filtered unique indexes (older sqlcmd turns these off by default).
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 USE ForteBusDepotDB;
 GO
 

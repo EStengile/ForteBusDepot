@@ -12,7 +12,7 @@ namespace ForteBusDepot.Web.MasterPages
 {
     public partial class MyProfile : System.Web.UI.Page
     {
-        string connString = ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString;
+        string connString = DbConfig.ConnectionString;
 
         protected void Page_Load(object sender, EventArgs e)
         {

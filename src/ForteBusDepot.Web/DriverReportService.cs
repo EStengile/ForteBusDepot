@@ -70,7 +70,7 @@ namespace ForteBusDepot.Web
 
         private static string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString; }
+            get { return DbConfig.ConnectionString; }
         }
 
         // ==================================================================

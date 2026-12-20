@@ -55,7 +55,7 @@ namespace ForteBusDepot.Web
                        INNER JOIN Users u ON d.UserID = u.UserID
                 WHERE  d.DriverID = @DriverID";
 
-            using (var con = new SqlConnection(ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString))
+            using (var con = new SqlConnection(DbConfig.ConnectionString))
             using (var cmd = new SqlCommand(query, con))
             {
                 cmd.Parameters.Add("@DriverID", SqlDbType.Int).Value = driverId;

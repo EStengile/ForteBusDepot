@@ -55,7 +55,7 @@ namespace ForteBusDepot.Web
 
             try
             {
-                string connectionString = ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString;
+                string connectionString = DbConfig.ConnectionString;
                 using (var connection = new SqlConnection(connectionString))
                 using (var command = new SqlCommand(query, connection))
                 {

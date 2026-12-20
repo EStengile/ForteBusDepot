@@ -8,7 +8,7 @@ namespace ForteBusDepot.Web.MasterPages
 {
     public partial class Home : System.Web.UI.Page
     {
-        SqlConnection con = new SqlConnection( ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString );
+        SqlConnection con = new SqlConnection( DbConfig.ConnectionString );
 
 
         protected void Page_Load(object sender, EventArgs e)

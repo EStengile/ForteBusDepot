@@ -66,7 +66,7 @@ namespace ForteBusDepot.Web.MasterPages
     {
         private string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString; }
+            get { return DbConfig.ConnectionString; }
         }
 
         private decimal _fare;

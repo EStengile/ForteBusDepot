@@ -45,7 +45,7 @@ namespace ForteBusDepot.Web.Handlers
 
         private static string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString; }
+            get { return DbConfig.ConnectionString; }
         }
 
         public bool IsReusable { get { return false; } }

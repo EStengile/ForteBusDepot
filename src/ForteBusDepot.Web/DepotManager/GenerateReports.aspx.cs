@@ -51,7 +51,7 @@ namespace ForteBusDepot.Web.MasterPages
 
         private string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString; }
+            get { return DbConfig.ConnectionString; }
         }
 
         /// <summary>Columns of the table being bound that hold figures (right-aligned).</summary>

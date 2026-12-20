@@ -23,6 +23,10 @@ GO
 CREATE DATABASE ForteBusDepotDB;
 GO
 
+-- New databases on Express and LocalDB start with AUTO_CLOSE on; keep the database open between requests.
+ALTER DATABASE ForteBusDepotDB SET AUTO_CLOSE OFF;
+GO
+
 USE ForteBusDepotDB;
 GO
 

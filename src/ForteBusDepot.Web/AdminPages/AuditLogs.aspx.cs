@@ -18,7 +18,7 @@ namespace ForteBusDepot.Web.MasterPages
                 ISNULL(u.FullName, 'System') AS [User], ISNULL(CONVERT(varchar(16), a.ActionDate, 120), '') AS Date
                 FROM dbo.AuditLogs AS a LEFT JOIN dbo.Users AS u ON u.UserID = a.UserID
                 ORDER BY a.ActionDate DESC, a.LogID DESC";
-            using (var adapter = new SqlDataAdapter(query, ConfigurationManager.ConnectionStrings["ForteBusDB"].ConnectionString))
+            using (var adapter = new SqlDataAdapter(query, DbConfig.ConnectionString))
             {
                 var logs = new DataTable();
                 adapter.Fill(logs);
